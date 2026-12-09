@@ -14,71 +14,81 @@ This repository contains the code and data used for a research project by Sergio
 - `doc/`: Research work and resources used.
 - `main.py`: Main script of the project.
 - `requirements.txt`: List of dependencies needed to run the project.
+- `requirements-lock.txt`: Exact versions the code was last tested with.
 - `.gitignore`: Files and folders ignored by git.
 
 ## Installation
 
-### Cloning the Repository and Installing Dependencies
+Tested with Python 3.13 (Windows, CPU). A CUDA GPU is optional: the code falls back to CPU automatically.
 
 1. **Clone the repository**:
 
    ```bash
    git clone https://github.com/SergioArroni/Synthetic-Tabular-Data-Generator.git
-   cd TFM
+   cd Synthetic-Tabular-Data-Generator
    ```
 
-2. **Install dependencies**:
+2. **Create and activate a virtual environment**:
+
+   ```bash
+   python -m venv .venv
+   # Windows (PowerShell)
+   .\.venv\Scripts\Activate.ps1
+   # Linux / macOS
+   source .venv/bin/activate
+   ```
+
+3. **(Optional) Install PyTorch with CUDA support** before the rest of the dependencies,
+   using the command that the [PyTorch selector](https://pytorch.org/get-started/locally/)
+   gives for your OS and CUDA version.
+
+4. **Install the dependencies**:
 
    ```bash
    pip install -r requirements.txt
    ```
 
-### Setting Up PyTorch and CUDA 12
-
-3. **Create and activate a virtual environment**:
-
-   ```bash
-   python3 -m venv venv
-   source venv/bin/activate
-   ```
-
-4. **Install PyTorch with CUDA 12 support**:
-   Follow the instructions on the [PyTorch website](https://pytorch.org/get-started/locally/):
-
-   ```bash
-   pip install torch torchvision torchaudio
-   ```
-
-5. **Verify CUDA installation**:
-   Follow the instructions on the [CUDA Toolkit website](https://developer.nvidia.com/cuda-toolkit):
-   ```bash
-   nvcc --version
-   ```
+   `requirements.txt` lists the direct dependencies with minimum versions. To reproduce the exact
+   environment the code was last tested with (Python 3.13, CPU, December 2026), use
+   `pip install -r requirements-lock.txt` instead.
 
 ## Usage
 
-1. **Enter the virtual environment**:
+Run every command from the repository root.
+
+1. **(Optional) Exploratory preprocessing** (data report, feature selection and SHAP analysis,
+   written to `prep/`):
 
    ```bash
-   .\.venv\Scripts\activate
+   python -m prep.prep
    ```
 
-2. **Set the PYTHONPATH** (in case of path issues):
+2. **Evaluate the pre-trained model** (default). It loads the thesis checkpoint
+   `all_results/synthetic/final_results_20000_final/model_DiffusionModel_1719511544.8437448.pt`,
+   generates synthetic data and writes the quality, privacy and utility results to `final_results_tmp/`:
 
-   ```bash
-   $env:PYTHONPATH="Your/Code/Path"
-   ```
-
-3. **Run the preprocessing script**:
-
-   ```bash
-   python prep/prep.py
-   ```
-
-4. **Modify `main.py` as needed for the experiment and execute**:
    ```bash
    python main.py
    ```
+
+3. **Train a new model** (saved to `save_models/`, loss curve to `img/train/`):
+
+   ```bash
+   python main.py --train --epochs 11000
+   ```
+
+Useful options (`python main.py --help`):
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `--train` | off | Train a new model instead of loading a checkpoint. |
+| `--model-path PATH` | thesis checkpoint | Checkpoint to load when not training. |
+| `--epochs N` | 11000 | Training epochs. |
+| `--n-trials N` | 100 | Optuna trials for each utility test (TTS, TTSR, TSTR, TRTS). Lower it (e.g. 5) for a quick run; 100 takes hours on CPU. |
+| `--no-prep` | off | Reuse the existing `data/cardio/split/` files instead of regenerating them. |
+
+> Note: a run overwrites the files in `final_results_tmp/` and `data/cardio/split/`.
+> The reference results of the thesis are kept untouched in `all_results/`.
 
 ## Explanation of Main Components
 
@@ -86,17 +96,17 @@ This repository contains the code and data used for a research project by Sergio
 
 The main script initializes seeds, preprocesses data if required, loads data, sets up and trains a diffusion model, and evaluates the model.
 
-- **Boolean Flags**: `prep` control data preprocessing, `load` controls whether to load a pre-trained model or train a new one.
-- **Training and Evaluation**: Uses PyTorch for training with options to adjust model parameters like epochs and batch size.
+- **Command-line options**: `--no-prep` skips data preprocessing, `--train` trains a new model instead of loading a pre-trained one (see [Usage](#usage)).
+- **Training and Evaluation**: Uses PyTorch for training; model hyperparameters (batch size, `T`, betas, hidden size...) are set in `main.py`.
 
-### `test.py`
+### `Hefesto/train_test/test/test.py`
 
-The `Test` class in `test.py` evaluates the model's performance in terms of efficiency, quality, and privacy.
+The `Test` class evaluates the model's performance in terms of efficiency, quality, and privacy.
 
 - **Evaluation Methods**: Includes methods for generating synthetic data, evaluating efficiency, quality, and privacy.
 - **Customization**: The tests can be modified depending on the specific evaluation criteria needed for the experiment.
 
-### `diffusion_model.py`
+### `Hefesto/models/diffusion/diffusion.py`
 
 The `DiffusionModel` class defines the architecture and training procedure for the diffusion model.
 

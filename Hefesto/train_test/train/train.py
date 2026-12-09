@@ -1,3 +1,4 @@
+import os
 from matplotlib import pyplot as plt
 import numpy as np
 import torch
@@ -38,6 +39,8 @@ class Train:
         optimizer = optim.Adam(self.model.parameters(), lr=0.001)
 
         for epoch in range(self.epochs):
+            self.model.epoch_train_loss = 0.0
+            self.model.epoch_val_loss = 0.0
 
             # Training phase
             for features, _ in tqdm(train_loader):
@@ -48,6 +51,7 @@ class Train:
             # Validation phase
             with torch.no_grad():
                 for features, _ in tqdm(val_loader):
+                    inputs = features.to(self.device)
                     self.model.train_model(self.model, inputs, optimizer, False)
 
                 self.model.train()  # Set model back to train mode
@@ -82,4 +86,5 @@ class Train:
         plt.legend()
         plt.title(f"Train and Validation Loss for {self.model} model")
         plt.grid()
+        os.makedirs("./img/train", exist_ok=True)
         plt.savefig(f"./img/train/train_val_loss_{self.model}_{self.timestamp}.png")

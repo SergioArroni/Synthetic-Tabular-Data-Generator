@@ -2,11 +2,12 @@ from Hefesto.train_test.test.utility.efficiency import Effiency
 
 
 class TTS(Effiency):
-    def __init__(self, df, df_test, seed, path):
+    def __init__(self, df, df_test, seed, path, n_trials=100):
         self.df = df
         self.df_test = df_test
         self.seed = seed
         self.path = path
+        self.n_trials = n_trials
         self.metrics_gen = None
         self.metrics_test = None
 
@@ -31,7 +32,9 @@ class TTS(Effiency):
     def _exute_TTS(self):
         X = self.df.drop("cardio", axis=1)
         y = self.df["cardio"]
-        super().__init__(X=X, y=y, seed=self.seed, path=self.path)
+        super().__init__(
+            X=X, y=y, seed=self.seed, path=self.path, n_trials=self.n_trials
+        )
         self.process()
         self.run()
         self.metrics_gen = self.result
@@ -39,7 +42,9 @@ class TTS(Effiency):
     def _exute_TTR(self):
         X = self.df_test.drop("cardio", axis=1)
         y = self.df_test["cardio"]
-        super().__init__(X=X, y=y, seed=self.seed, path=self.path)
+        super().__init__(
+            X=X, y=y, seed=self.seed, path=self.path, n_trials=self.n_trials
+        )
         self.process()
         self.run()
         self.metrics_test = self.result

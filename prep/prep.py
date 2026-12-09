@@ -15,7 +15,8 @@ def main():
     random.seed(seed)
     np.random.seed(seed)
     device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
-    torch.cuda.set_device(device)
+    if device.type == "cuda":
+        torch.cuda.set_device(device)
     df = read_data("data/cardio/cardio_train.csv")
     df = df.drop("id", axis=1)
 
