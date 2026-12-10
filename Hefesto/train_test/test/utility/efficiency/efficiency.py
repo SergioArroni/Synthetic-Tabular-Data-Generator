@@ -16,8 +16,9 @@ import optuna
 class Effiency:
     """Clase para evaluar la eficiencia de un modelo de clasificación."""
 
-    def __init__(self, path, seed, X=None, y=None):
+    def __init__(self, path, seed, X=None, y=None, n_trials=100):
         self.X = X
+        self.n_trials = n_trials
         self.y = y
         self.seed = seed
         self.path = path
@@ -47,6 +48,8 @@ class Effiency:
             ),
             "random_seed": self.seed,
             "silent": True,
+            # Parallel trials race to create catboost_info/ otherwise.
+            "allow_writing_files": False,
         }
 
         # Escalar los datos
@@ -68,7 +71,7 @@ class Effiency:
     def run(self):
         # Realizar la optimización de hiperparámetros
         study = optuna.create_study(direction="maximize")
-        study.optimize(self.objective, n_trials=100, n_jobs=-1)
+        study.optimize(self.objective, n_trials=self.n_trials, n_jobs=-1)
 
         # Obtener los mejores hiperparámetros
         best_params = study.best_params
@@ -79,7 +82,9 @@ class Effiency:
             self.X_train = scaler.fit_transform(self.X_train)
             self.X_test = scaler.transform(self.X_test)
 
-            model = CatBoostClassifier(**best_params)
+            model = CatBoostClassifier(
+                **best_params, verbose=False, allow_writing_files=False
+            )
             model.fit(self.X_train, self.y_train)
             predictions = model.predict(self.X_test)
 

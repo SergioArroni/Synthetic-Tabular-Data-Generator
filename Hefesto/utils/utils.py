@@ -12,7 +12,10 @@ def save_model(path, model):
 
 
 def load_model(path: str, model: Model) -> Model:
-    model.load_state_dict(torch.load(path))
+    # map_location lets checkpoints saved on CUDA load on CPU-only machines.
+    model.load_state_dict(
+        torch.load(path, map_location=model.device, weights_only=True)
+    )
     return model.to(model.device)
 
 

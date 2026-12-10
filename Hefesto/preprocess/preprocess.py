@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 from sklearn.preprocessing import StandardScaler, normalize, QuantileTransformer
 from joblib import dump, load
@@ -24,6 +25,7 @@ class Preprocess:
     def scaler_method(self) -> None:
         df_aux = self.scaler.fit_transform(self.df)
         self.df = pd.DataFrame(df_aux, columns=self.df.columns)
+        os.makedirs("./scaler", exist_ok=True)
         dump(self.scaler, "./scaler/scaler.joblib")
 
     def outlayer(self):
@@ -81,6 +83,7 @@ class Preprocess:
         plt.ylabel("Frequency")
 
         plt.tight_layout()
+        os.makedirs("./final_results_tmp/data/prep", exist_ok=True)
         plt.savefig("./final_results_tmp/data/prep/quantile_transform.png")
 
     def des_transformar(self, generated_data):

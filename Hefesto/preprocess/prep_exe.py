@@ -18,8 +18,10 @@ class PrepExe:
         cant_val: int,
         seed: int = 42,
         path_train: str = "data/cardio/cardio_train.csv",
+        hard_prep: bool = False,
     ):
         self.device = device
+        self.hard_prep = hard_prep
         self.seed = seed
         self.path_train = path_train
         self.df = read_data(self.path_train)
@@ -30,7 +32,8 @@ class PrepExe:
         self.cant_val = cant_val
 
     def prep_exe(self):
-        torch.cuda.set_device(self.device)
+        if self.device.type == "cuda":
+            torch.cuda.set_device(self.device)
 
         if self.hard_prep:
             self.preprocess.quantile_transform()

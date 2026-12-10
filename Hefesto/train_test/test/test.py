@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 import time
 import torch
@@ -21,6 +22,15 @@ from Hefesto.train_test.test.privacy import (
     MMD,
 )
 
+OUTPUT_DIRS = (
+    "./final_results_tmp/data",
+    "./final_results_tmp/privacy",
+    "./final_results_tmp/quality/detection",
+    "./final_results_tmp/quality/statistics/boxplot",
+    "./final_results_tmp/quality/statistics/density_plots",
+    "./final_results_tmp/utility/efficiency",
+)
+
 
 class Test:
 
@@ -33,8 +43,10 @@ class Test:
         preprocess: PrepExe,
         seed: int = 42,
         hard_prep: bool = False,
+        n_trials: int = 100,
     ):
         self.model = model
+        self.n_trials = n_trials
         self.test_loader = test_loader
         self.val_loader = val_loader
         self.seed = seed
@@ -62,6 +74,7 @@ class Test:
             df_test=self.df_test,
             seed=self.seed,
             path="./final_results_tmp/utility/efficiency/TTS.txt",
+            n_trials=self.n_trials,
         ).execute()
 
         TTSR(
@@ -69,6 +82,7 @@ class Test:
             df_test=self.df_test,
             seed=self.seed,
             path="./final_results_tmp/utility/efficiency/TTSR.txt",
+            n_trials=self.n_trials,
         ).execute()
 
         TSTR(
@@ -76,6 +90,7 @@ class Test:
             df_test=self.df_test,
             seed=self.seed,
             path="./final_results_tmp/utility/efficiency/TSTR.txt",
+            n_trials=self.n_trials,
         ).execute()
 
         TRTS(
@@ -83,6 +98,7 @@ class Test:
             df_test=self.df_test,
             seed=self.seed,
             path="./final_results_tmp/utility/efficiency/TRTS.txt",
+            n_trials=self.n_trials,
         ).execute()
 
     def evaluate_detection(self):
@@ -143,6 +159,9 @@ class Test:
         self.evaluate_efficiency()
 
     def evaluate_model(self):
+        for folder in OUTPUT_DIRS:
+            os.makedirs(folder, exist_ok=True)
+
         self.generate_data()
 
         self.gen_data = self.gen_data.cpu()
