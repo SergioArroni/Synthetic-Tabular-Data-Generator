@@ -33,7 +33,8 @@ def parse_args():
         default=DEFAULT_MODEL_PATH,
         help="Checkpoint to load when --train is not given.",
     )
-    parser.add_argument("--epochs", type=int, default=11000)
+    # 45 epochs is what the thesis model (20000 rows) was trained with.
+    parser.add_argument("--epochs", type=int, default=45)
     parser.add_argument(
         "--n-trials",
         type=int,
