@@ -19,7 +19,7 @@ This repository contains the code and data used for a research project by Sergio
 
 ## Installation
 
-Tested with Python 3.13 (Windows, CPU). A CUDA GPU is optional: the code falls back to CPU automatically.
+Tested with Python 3.14 (Windows on CPU, Linux on CPU and CUDA). A CUDA GPU is optional: the code falls back to CPU automatically.
 
 1. **Clone the repository**:
 
@@ -31,7 +31,7 @@ Tested with Python 3.13 (Windows, CPU). A CUDA GPU is optional: the code falls b
 2. **Create and activate a virtual environment**:
 
    ```bash
-   python -m venv .venv
+   py -3.14 -m venv .venv   # or: python3.14 -m venv .venv
    # Windows (PowerShell)
    .\.venv\Scripts\Activate.ps1
    # Linux / macOS
@@ -49,7 +49,7 @@ Tested with Python 3.13 (Windows, CPU). A CUDA GPU is optional: the code falls b
    ```
 
    `requirements.txt` lists the direct dependencies with minimum versions. To reproduce the exact
-   environment the code was last tested with (Python 3.13, CPU, December 2026), use
+   environment the code was last tested with (Python 3.14, CPU, December 2026), use
    `pip install -r requirements-lock.txt` instead.
 
 ## Usage
@@ -74,7 +74,7 @@ Run every command from the repository root.
 3. **Train a new model** (saved to `save_models/`, loss curve to `img/train/`):
 
    ```bash
-   python main.py --train --epochs 11000
+   python main.py --train --epochs 45
    ```
 
 Useful options (`python main.py --help`):
@@ -83,7 +83,7 @@ Useful options (`python main.py --help`):
 | --- | --- | --- |
 | `--train` | off | Train a new model instead of loading a checkpoint. |
 | `--model-path PATH` | thesis checkpoint | Checkpoint to load when not training. |
-| `--epochs N` | 11000 | Training epochs. |
+| `--epochs N` | 45 | Training epochs. 45 is what the thesis model (20,000 rows) used; the thesis used more epochs for smaller training sets. |
 | `--n-trials N` | 100 | Optuna trials for each utility test (TTS, TTSR, TSTR, TRTS). Lower it (e.g. 5) for a quick run; 100 takes hours on CPU. |
 | `--no-prep` | off | Reuse the existing `data/cardio/split/` files instead of regenerating them. |
 
